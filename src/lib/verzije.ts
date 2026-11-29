@@ -3,6 +3,20 @@ export type Verzija = { verzija: string; datum: string; spremembe: string[] };
 
 export const VERZIJE: Verzija[] = [
   {
+    verzija: "10.15",
+    datum: "29. 11. 2026",
+    spremembe: ["FIN:TV: Odveži prenese na zaslon tudi okna s komponentami (prej so bila prazna) - potrebna migracija 035."],
+  },
+  {
+    verzija: "10.14",
+    datum: "29. 11. 2026",
+    spremembe: [
+      "Dostopi (potrebna migracija 034): stikalo FIN:TV zdaj res odloča - kdor ga nima, FIN:TV ne vidi in ne ureja (stran, kartica, iskanje, baza in datoteke), tudi če je Super Admin. Z vklopljenim stikalom ga lahko ureja tudi zaposleni brez Super Admina (svoja kartica na domači strani).",
+      "Super Admin ob dodelitvi samodejno dobi vse aplikacije, tudi vsako novo. V Dostopih si jih lahko posamezno izklopi (npr. za test) in spet vklopi.",
+      "Povezava obstoječega računa z zaposlenim vklopi vse aplikacije razen FIN:TV.",
+    ],
+  },
+  {
     verzija: "10.13",
     datum: "24. 11. 2026",
     spremembe: [

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Network, Search, User, type LucideIcon } from "lucide-react";
 import { ADMIN_PLOSCICE, SEKCIJE } from "@/lib/nav";
+import { useAplikacija } from "@/components/Seja";
 import { ujemaIskanje } from "@/lib/iskanje";
 import { polnoIme, useZaposleni } from "@/lib/zaposleni";
 
@@ -34,6 +35,7 @@ export function IskanjeAdmin() {
   const [i, setI] = useState(0);
   const router = useRouter();
   const { podatki } = useZaposleni();
+  const smeTv = useAplikacija("tv");
   const vhod = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -53,8 +55,8 @@ export function IskanjeAdmin() {
   }, []);
 
   const vse = useMemo(
-    () => [...strani(), ...(podatki?.zaposleni ?? []).map((z) => ({ ime: polnoIme(z), skupina: z.oddelek?.ime_oddelka ?? "Zaposleni", href: `/administracija/zaposleni/${z.id}`, ikona: User }))],
-    [podatki],
+    () => [...strani().filter((s) => smeTv || s.href !== "/administracija/tv"), ...(podatki?.zaposleni ?? []).map((z) => ({ ime: polnoIme(z), skupina: z.oddelek?.ime_oddelka ?? "Zaposleni", href: `/administracija/zaposleni/${z.id}`, ikona: User }))],
+    [podatki, smeTv],
   );
   const zadetki = useMemo(() => {
     return (q.trim() ? vse.filter((z) => ujemaIskanje(q, [z.ime, z.skupina])) : vse.slice(0, 12)).slice(0, 40);

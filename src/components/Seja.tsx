@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { Home, LogOut, ShieldX } from "lucide-react";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
+import { osveziTv } from "@/lib/tv";
 import { jeUrednik, urednikiNastavljeni } from "@/lib/uredniki";
 import { Button, ButtonLink } from "./ui/Button";
 import { PraznoStanje } from "./ui/PraznoStanje";
@@ -13,6 +14,8 @@ import { PraznoStanje } from "./ui/PraznoStanje";
 const SejaKontekst = createContext<Session | null | undefined>(undefined);
 // dostop do Administracije: undefined = še preverjam
 const DostopKontekst = createContext<boolean | undefined>(undefined);
+// vklopljene aplikacije prijavljenega uporabnika (034: fos_moje_aplikacije); undefined = še preverjam
+const AplikacijeKontekst = createContext<string[] | undefined>(undefined);
 // funkcije prijavljenega uporabnika (008: super_admin, kadrovanje ...)
 const FunkcijeKontekst = createContext<string[]>([]);
 
@@ -50,6 +53,11 @@ export function useFunkcija(koda: string) {
   return useContext(FunkcijeKontekst).includes(koda);
 }
 
+/** Vklopljena aplikacija (zaposleni -> Dostopi), npr. "tv": undefined = še preverjam. Super Admin brez stikala nima dostopa. */
+export function useAplikacija(koda: string): boolean | undefined {
+  return useContext(AplikacijeKontekst)?.includes(koda);
+}
+
 export async function odjava() {
   await getSupabase().auth.signOut();
 }
@@ -57,7 +65,8 @@ export async function odjava() {
 /** Seja za celo aplikacijo (root layout). Sama ne zaklene ničesar - zaklep je `Zaklep`. */
 export function Seja({ children }: { children: ReactNode }) {
   const [seja, setSeja] = useState<Session | null | undefined>(undefined);
-  const [funkcije, setFunkcije] = useState<{ uporabnik: string; kode: string[] } | null>(null);
+  const [funkcije, setFunkcije] = useState<{ uporabnik: string; kode: string[]; aplikacije: string[] | null } | null>(null);
+  const [osvezi, setOsvezi] = useState(0);
 
   useEffect(() => {
     if (!supabaseConfigured) return;
@@ -67,29 +76,46 @@ export function Seja({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // po spremembi dostopov (osveziZaposlene) jih preberi znova
+  useEffect(() => {
+    const ob = () => {
+      setOsvezi((n) => n + 1);
+      osveziTv(); // zasloni so ob izklopljenem FIN:TV prazni - po vklopu jih preberi takoj
+    };
+    window.addEventListener("fos-dostopi", ob);
+    return () => window.removeEventListener("fos-dostopi", ob);
+  }, []);
+
   // funkcije (ln_fos_zaposleni_funkcije) - preveri baza za prijavljenega uporabnika
   const idUporabnika = seja?.user.id;
   useEffect(() => {
     if (!idUporabnika) return;
     let ziv = true;
     const sb = getSupabase();
-    sb.rpc("fos_moje_funkcije").then(async ({ data, error }) => {
+    Promise.all([sb.rpc("fos_moje_funkcije"), sb.rpc("fos_moje_aplikacije")]).then(async ([{ data, error }, apl]) => {
       // pred 008 je samo Super Admin (stolpec)
       const kode = !error ? ((data as string[] | null) ?? []) : (await sb.rpc("fos_je_super_admin")).data === true ? ["super_admin"] : [];
-      if (ziv) setFunkcije({ uporabnik: idUporabnika, kode });
+      // pred 034 (funkcije ni) FIN:TV sme Super Admin; ob drugi napaki nič; null = račun ni zaposleni
+      const aplikacije = apl.error ? (apl.error.code === "PGRST202" && kode.includes("super_admin") ? ["tv"] : apl.error.code === "PGRST202" ? null : []) : (apl.data as string[] | null);
+      if (ziv) setFunkcije({ uporabnik: idUporabnika, kode, aplikacije });
     });
     return () => {
       ziv = false;
     };
-  }, [idUporabnika]);
+  }, [idUporabnika, osvezi]);
 
   const kode = funkcije && funkcije.uporabnik === seja?.user.id ? funkcije.kode : undefined;
   const dostop = !seja ? false : jeUrednik(seja.user.email) ? true : kode ? kode.includes("super_admin") : undefined;
 
+  // račun brez zaposlenega: samo zasilni seznam (uredniki.ts)
+  const aplikacije = !seja ? [] : kode ? (funkcije!.aplikacije ?? (jeUrednik(seja.user.email) ? ["tv"] : [])) : undefined;
+
   return (
     <SejaKontekst.Provider value={supabaseConfigured ? seja : null}>
       <DostopKontekst.Provider value={dostop}>
-        <FunkcijeKontekst.Provider value={(seja && kode) || []}>{children}</FunkcijeKontekst.Provider>
+        <AplikacijeKontekst.Provider value={aplikacije}>
+          <FunkcijeKontekst.Provider value={(seja && kode) || []}>{children}</FunkcijeKontekst.Provider>
+        </AplikacijeKontekst.Provider>
       </DostopKontekst.Provider>
     </SejaKontekst.Provider>
   );
@@ -100,9 +126,11 @@ export function Seja({ children }: { children: ReactNode }) {
  * preusmeri na domačo stran (?naprej= = vrnitev po prijavi). Prijavljen uporabnik brez dostopa (ni Super Admin in ni
  * na zasilnem seznamu NEXT_PUBLIC_FOS_UREDNIKI) dobi "Ni dovoljenja" z vrnitvijo na začetno stran in odjavo.
  */
-export function Zaklep({ children, naslov, samoPrijava }: { children: ReactNode; naslov: string; /** FIN:ME: dovolj je prijava (kdo je kdo, ugotovi JazOkvir). */ samoPrijava?: boolean }) {
+export function Zaklep({ children, naslov, samoPrijava, aplikacija }: { children: ReactNode; naslov: string; /** Odloča vklopljena aplikacija (npr. "tv") namesto Super Admina. */ aplikacija?: string; /** FIN:ME: dovolj je prijava (kdo je kdo, ugotovi JazOkvir). */ samoPrijava?: boolean }) {
   const seja = useContext(SejaKontekst);
-  const dostop = useContext(DostopKontekst);
+  const administracija = useContext(DostopKontekst);
+  const aplikacije = useContext(AplikacijeKontekst);
+  const dostop = aplikacija ? aplikacije?.includes(aplikacija) : administracija;
 
   if (!supabaseConfigured)
     return <p className="grid min-h-dvh place-items-center p-6 text-center text-sm text-nok-500">Supabase ni nastavljen (manjkata NEXT_PUBLIC_SUPABASE_URL in NEXT_PUBLIC_SUPABASE_ANON_KEY).</p>;
@@ -118,7 +146,9 @@ export function Zaklep({ children, naslov, samoPrijava }: { children: ReactNode;
           icon={ShieldX}
           naslov={`Nimaš dovoljenja: ${naslov}`}
           opis={
-            urednikiNastavljeni
+              aplikacija
+                ? `Uporabnik ${seja.user.email ?? ""} nima vklopljene aplikacije ${naslov} (Zaposleni -> Dostopi). Velja tudi za Super Admina.`
+                : urednikiNastavljeni
               ? `Uporabnik ${seja.user.email ?? ""} nima dovoljenja za ta del FIN:OS - dostop ima samo Super Admin. Moj Fines je odprt vsem zaposlenim.`
               : `Uporabnik ${seja.user.email ?? ""} ni Super Admin. (Zasilni seznam NEXT_PUBLIC_FOS_UREDNIKI na strežniku ni nastavljen.)`
           }

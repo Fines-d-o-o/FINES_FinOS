@@ -537,6 +537,7 @@ function Dostopi({ z, vnos, nastavi, ureja, aplikacije }: { z: Zaposleni; aplika
           ))}
         </div>
         <p className="text-xs text-ink-500">
+          {z.super_admin && "Super Admin je ob dodelitvi dobil vse aplikacije; posamezno lahko tu izklopiš (npr. za test) in spet vklopiš. "}
           {z.id_uporabnika
             ? "Dostop velja za račun zaposlenega (prijava z e-mailom / uporabniškim imenom) in začne veljati takoj po shranjevanju."
             : "Zaposleni še nima računa - dostopi začnejo veljati, ko mu v razdelku Podatki ustvariš prijavo."}

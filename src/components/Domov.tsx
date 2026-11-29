@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ShieldCheck, UserRound } from "lucide-react";
+import { ShieldCheck, Tv, UserRound } from "lucide-react";
 import { Intro, SLOGAN } from "./Intro";
 import { Ozadje } from "./Ozadje";
 import { Glava } from "./Glava";
@@ -14,7 +14,7 @@ import { Moduli, Trak } from "./Moduli";
 import { APP_VERSION } from "@/lib/verzije";
 import { useAnimacije } from "@/lib/animacije";
 import { supabaseConfigured } from "@/lib/supabase";
-import { potNaprej, useDostopStanje, useSejaStanje } from "./Seja";
+import { potNaprej, useAplikacija, useDostopStanje, useSejaStanje } from "./Seja";
 import { Prijava } from "./Prijava";
 
 // uvod se pokaže ob nalaganju strani, ne ob vrnitvi z Administracije
@@ -31,6 +31,7 @@ export function Domov() {
   const router = useRouter();
   const seja = useSejaStanje();
   const dostop = useDostopStanje();
+  const smeTv = useAplikacija("tv");
   // pot za vrnitev po prijavi (prebere se ob prikazu - brez useSearchParams, stran ostane statična)
   const naprej = useSyncExternalStore<string | null | undefined>(
     (p) => {
@@ -139,6 +140,19 @@ export function Domov() {
                 funkcije={["Moj čas", "Odsotnosti", "Dovolilnice", "Popravki"]}
                 zamik={0.65}
               />
+              {/* FIN:TV brez Super Admina: v Administracijo ne pride, zato ima svojo kartico */}
+              {dostop === false && smeTv && (
+                <VstopKartica
+                  naslov="Televizorji"
+                  pripona="TV"
+                  opis="Vsebina televizorjev v proizvodnji: zasloni, seznami predvajanja in obvestila."
+                  hint="Odpri FIN:TV"
+                  href="/administracija/tv"
+                  icon={Tv}
+                  funkcije={["Zasloni", "Seznam predvajanja", "Komponente"]}
+                  zamik={0.8}
+                />
+              )}
             </nav>
 
             <Moduli zamik={0.9} />

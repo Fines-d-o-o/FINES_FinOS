@@ -136,6 +136,7 @@ const poslusalci = new Set<() => void>();
 /** Po spremembi v bazi: vse odprte strani znova preberejo zaposlene. */
 export function osveziZaposlene() {
   predpomnilnik = null;
+  window.dispatchEvent(new Event("fos-dostopi")); // Seja: svoje funkcije in aplikacije prebere znova
   poslusalci.forEach((p) => p());
 }
 

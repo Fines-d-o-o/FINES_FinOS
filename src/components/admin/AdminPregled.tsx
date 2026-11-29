@@ -13,6 +13,7 @@ import {
   Hourglass,
   Keyboard,
   KeyRound,
+  Lock,
   Network,
   Search,
   Settings,
@@ -23,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { GlavaStrani, NaslovRazdelka } from "@/components/ui/GlavaStrani";
+import { useAplikacija } from "@/components/Seja";
 import { Znak } from "@/components/Znak";
 import { isoDatum } from "@/lib/cas";
 import { useCasNastavitve } from "@/lib/casNastavitve";
@@ -35,7 +37,7 @@ type Ton = "ok" | "warn" | "nok" | "nevtralno";
 /** vrednost null = ni podatka (baza ni dosegljiva / tabele še ni) -> "–" */
 type Stevilka = { vrednost: string | number | null; oznaka: string; ton: Ton; hint: string; href?: string };
 type Povezava = { ime: string; href: string; ikona: LucideIcon };
-type Podrocje = { ime: string; znak?: string; ikona: LucideIcon; opis: string; href?: string; nastavitve?: string; stevilke: Stevilka[]; povezave: Povezava[]; siroka?: boolean };
+type Podrocje = { ime: string; znak?: string; ikona: LucideIcon; opis: string; href?: string; nastavitve?: string; stevilke: Stevilka[]; povezave: Povezava[]; siroka?: boolean; /** ni dovoljenja: kartica ne klikne, značka s ključavnico, besedilo = hover */ zaklenjeno?: string };
 
 const TONI: Record<Ton, string> = { ok: "text-ok-500", warn: "text-warn-500", nok: "text-nok-500", nevtralno: "text-white" };
 const vzmet = { type: "spring" as const, stiffness: 240, damping: 24 };
@@ -88,6 +90,7 @@ export function AdminPregled() {
   const { podatki } = useZaposleni();
   const n = useCasNastavitve();
   const tv = useTv();
+  const smeTv = useAplikacija("tv");
   const cas = useStanjeCasa();
   const zaposleni = podatki?.zaposleni;
 
@@ -123,8 +126,9 @@ export function AdminPregled() {
       znak: "TV",
       ikona: Tv,
       opis: "Televizorji v proizvodnji.",
-      href: "/administracija/tv",
-      stevilke: [
+      href: smeTv ? "/administracija/tv" : undefined,
+      zaklenjeno: smeTv === false ? "Nimaš vklopljene aplikacije FIN:TV - vklopi jo v Zaposleni -> Dostopi" : undefined,
+      stevilke: !smeTv ? [] : [
         {
           vrednost: tv.vir === "nalagam" ? null : `${zasloni.filter((z) => naZvezi(z)).length}/${zasloni.length}`,
           oznaka: "zaslonov na zvezi",
@@ -237,7 +241,12 @@ function KarticaPodrocja({ p, i }: { p: Podrocje; i: number }) {
       <span className="flex items-center gap-2 font-display text-xl font-bold text-white">
         {p.znak ? <Znak pripona={p.znak} className="text-xl" /> : p.ime}
         {!kmalu && <ArrowUpRight className="h-4 w-4 text-fines-300 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />}
-        {kmalu && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-300">kmalu</span>}
+        {p.zaklenjeno && (
+          <span title={p.zaklenjeno} className="inline-flex items-center gap-1 rounded-full bg-nok-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-nok-500">
+            <Lock className="h-3 w-3" aria-hidden /> Ni dovoljenja
+          </span>
+        )}
+        {kmalu && !p.zaklenjeno && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-300">kmalu</span>}
       </span>
       <span className="text-sm text-ink-400">{p.opis}</span>
     </span>

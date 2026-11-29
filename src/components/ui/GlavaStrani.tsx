@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, ChevronRight } from "lucide-react";
+import { useDostop } from "@/components/Seja";
 import { nadrejena, type Drobtina } from "@/lib/nav";
 
 type Props = {
@@ -17,7 +18,10 @@ type Props = {
 
 /** Vrh strani: drobtine (pot) in desno gumb nazaj (nadrejena stran), velik naslov s prelivom, opis; desno akcije. */
 export function GlavaStrani({ drobtine, naslov, opis, akcije }: Props) {
-  const nazaj = nadrejena(usePathname());
+  const visja = nadrejena(usePathname());
+  const admin = useDostop();
+  // FIN:TV brez Super Admina: nadrejena Administracija je zaklenjena -> domača stran
+  const nazaj = visja?.href === "/administracija" && !admin ? { href: "/", hint: "Nazaj: domača stran FIN:OS" } : visja;
   return (
     <div className="flex flex-col gap-2">
       {/* vrsta 1: pot levo, nazaj ob desnem robu */}

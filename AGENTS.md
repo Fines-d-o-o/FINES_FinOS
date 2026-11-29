@@ -212,8 +212,13 @@
   žig -> `vloga` (prihod / odhod / zacetek / konec), `oznaka`, `tipka_ziga`, `trajanje_min`, `stanje_dneva`; Info ->
   `stanje`, `dnevnik_dneva`. Tipka je odsotnost, če nima intervala vrste Izhod (kot knjizenje.ts). Kartica -> zaposleni
   kot 032 (24 bitov). Krmilnik brez teh polj (star FIN:OS) pokaže osnovna besedila.
-- `024_kosare_super_admin.sql`: `fos_ima_dostop` - košare s predpono `fos-` (fos-tv ...) sme Super Admin tudi brez
+- `024_kosare_super_admin.sql` (zgodovina - od 034 za košare aplikacij NE velja več, odloča stikalo): `fos_ima_dostop` - košare s predpono `fos-` (fos-tv ...) sme Super Admin tudi brez
   vklopljene aplikacije (kot tabele `fos_`); ostali prek aplikacije s to košaro.
+- `034_dostop_fin_tv.sql` (nadomesti 024 in pravila dostopa iz 022): FIN:TV odloča SAMO stikalo aplikacije `tv` (`fos_ima_aplikacijo('tv')`:
+  tabele `fos_tv_`, RPC zaslonov, košare aplikacije) - tudi Super Admin brez njega nima dostopa; `fos_tv_viri` / `fos_tv_objave` Super Admin
+  bere (objave Production). Super Admin ob dodelitvi dobi vse aplikacije, nova aplikacija gre vsem Super Adminom (sprožilca). V brskalniku
+  `useAplikacija(koda)` (`fos_moje_aplikacije`), vstop `ZaklepAdmin`. Nov RPC za FIN:TV preverja `fos_ima_aplikacijo('tv')`.
+- `035_fin_tv_odvezi_komponente.sql`: `fos_tv_odvezi` kopira tudi `id_vira`. Nov stolpec v `fos_tv_okna` = dodaj ga v `fos_tv_odvezi`.
 - Pravila za nove tabele: ID `bigint generated always as identity`, tuji ključi `id_<tabela>`, `visible`, `created_at`, `updated_at`
   (trigger `fos_set_updated_at`), RLS select/insert/update samo `authenticated` (brez delete). Podatke iz tabel z več vrednostmi
   na zapis (npr. dostopi do prostorov) vedno v svoje / povezovalne tabele, ne v stolpce `fos_zaposleni`.

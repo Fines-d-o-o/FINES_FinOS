@@ -12,6 +12,7 @@ import { PraznoStanje } from "@/components/ui/PraznoStanje";
 import { obvesti } from "@/components/ui/Obvestila";
 import { PoljeObrazca } from "@/components/cas/Polja";
 import { Panel, TestniPodatki } from "@/components/cas/Skupno";
+import { useDostop } from "@/components/Seja";
 import { Znak } from "@/components/Znak";
 import { dodajOkna, vklopVira, type TvVir, dodajZaslon, naZvezi, type TvOkno, novKljucZaslona, odveziZaslon, poveziZaslon, ukazZaslonu, urediZaslon, useTv, zasloniSeznama, type TvZaslon } from "@/lib/tv";
 import { IKONE_VIROV } from "./Diapozitiv";
@@ -61,6 +62,7 @@ function prenesiZagon(ime: string, kljuc: string) {
  */
 export function FinTv() {
   const tv = useTv(30_000);
+  const admin = useDostop();
   const router = useRouter();
   const pot = usePathname();
   const iskalni = useSearchParams();
@@ -104,7 +106,7 @@ export function FinTv() {
   return (
     <>
       <GlavaStrani
-        drobtine={DROBTINE}
+        drobtine={admin ? DROBTINE : DROBTINE.filter((d) => d.href !== "/administracija")}
         naslov={
           <span className="flex flex-wrap items-baseline gap-x-4">
             <Znak pripona="TV" />

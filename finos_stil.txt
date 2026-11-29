@@ -184,6 +184,10 @@ PRAVILA
    - Razdelek APLIKACIJE: mreža stikal (Stikalo), ena aplikacija = eno stikalo z imenom in kratkim opisom pod njim.
      Prva ploščica je FIN:OS Administracija - brez stikala, stanje pove funkcija Super Admin (Pravice in dostopi).
    - Spremembe gredo v spodnjo vrstico Shrani (kot ostala polja lista). Pod stikali opomba, da dostop velja za račun.
+   - Stikalo mora povedati RESNIČNO stanje. Super Admin ob dodelitvi dobi vse aplikacije (tudi nove), stikala ostanejo
+     urejljiva - izklopljeno res zapre dostop (test). FIN:TV brez stikala: kartica v Administraciji brez povezave z rdečo
+     značko "Ni dovoljenja" s ključavnico, ni v iskanju, stran pokaže "Nimaš dovoljenja". FIN:TV s stikalom brez Super
+     Admina: svoja vstopna kartica FIN:TV na domači strani.
 
 16. Prikaz hierarhije (Hierarhija, /administracija/zaposleni/hierarhija; gumb "Prikaz hierarhije" bel na seznamu)
    - Lestvice (vrh = vodja brez vodje) so okna DRUG OB DRUGEM v eni vodoravni vrsti čez celo širino zaslona
@@ -832,3 +836,7 @@ DNEVNIK POPRAVKOV UPORABNIKA
 2026-11-24 - Krmilnik: dolga tipka ("Privatni izhod") je prelomila besedilo pod uro in potisnila tipke -> ena vrsta,
              pomanjšano; izbrana tipka velja 5 s z odštevanjem 5 -> 1 levo spodaj. -> razdelek 27, krmilnik/ui,
              KrmilnikPredogled.
+2026-11-29 - Dostopi: izklopljen FIN:TV ni imel učinka (Super Admin je vse videl in urejal) -> Super Admin dobi vse
+             aplikacije samodejno, nato odloča stikalo (za test si ga lahko izklopi). -> razdelek 18, migracija 034,
+             Seja (useAplikacija), ZaklepAdmin, AdminPregled, IskanjeAdmin, Domov, GlavaStrani, ListZaposlenega.
+2026-11-29 - FIN:TV: Odveži ni prenesel komponent (okna prazna) -> kopira tudi id_vira. -> migracija 035.
