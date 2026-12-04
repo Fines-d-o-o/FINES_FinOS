@@ -3,6 +3,16 @@ export type Verzija = { verzija: string; datum: string; spremembe: string[] };
 
 export const VERZIJE: Verzija[] = [
   {
+    verzija: "11.02",
+    datum: "4. 12. 2026",
+    spremembe: [
+      "Prijava v dveh korakih: najprej e-mail ali uporabniško ime in »Naprej« (preveri, ali uporabnik obstaja), nato samo geslo; »Pozabljeno geslo« (tudi z uporabniškim imenom) pošlje povezavo za novo geslo. Potrebna migracija 038.",
+      "Novo prijavno okno po skupnem vzoru vseh Fines aplikacij (ista postavitev, tema FIN:OS): 3D logotipi, širok in nizek trak vseh 5 aplikacij (črta pod aplikacijo, ki je v vrtiljaku, se polni s časovnikom) in vrtiljak aplikacij čez celo širino.",
+      "Prijavno okno se ne pomika in je večje, banner (vrtiljak) je nižji - približno tretjina zaslona, največ 300 px. Kontrolne točke in Navodila sta v traku in vrtiljaku klikljivi.",
+      "Migracija 038: funkcija fos_prijava_obstaja (vrne samo da / ne) in javni bucket fines-mediji za generirane slike aplikacij.",
+    ],
+  },
+  {
     verzija: "11.01",
     datum: "4. 12. 2026",
     spremembe: [

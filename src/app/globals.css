@@ -645,3 +645,61 @@ html[data-animacije="off"] .fos-intro {
 [data-tv-brez~="ura"] .fos-tv-ura {
   display: none !important;
 }
+
+/* Prijavno okno (Prijava.tsx): vrtiljak Fines aplikacij - zoom fotografije, napredek, vstop besedila, zastavica (www.fines.si) */
+.fos-vrtiljak-zoom {
+  animation: fos-vrtiljak-zoom 9s ease-out both;
+}
+@keyframes fos-vrtiljak-zoom {
+  from {
+    transform: scale(1.1);
+  }
+}
+.fos-vrtiljak-napredek {
+  animation: fos-vrtiljak-napredek linear both;
+}
+@keyframes fos-vrtiljak-napredek {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.fos-vrtiljak-vstop {
+  animation: fos-vrtiljak-vstop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fos-vrtiljak-vstop {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.fos-prijava-korak {
+  animation: fos-prijava-korak 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fos-prijava-korak {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+.fos-vrtiljak-zastavica {
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fos-vrtiljak-zoom,
+  .fos-vrtiljak-vstop,
+  .fos-prijava-korak {
+    animation: none;
+  }
+}
+
+/* vrtiljak na prijavi zapolni preostanek zaslona (stran ni drsna): vsebina se prilagodi višini */
+.fos-vrtiljak { container-type: size; }
+.fos-vrtiljak-naslov { font-size: clamp(1.25rem, min(11cqh, 6.5cqw), 3rem); }
+@container (max-height: 420px) { .fos-vrtiljak-skrij-3 { display: none; } }
+@container (max-height: 330px) { .fos-vrtiljak-skrij-2 { display: none; } }
+@container (max-height: 230px) { .fos-vrtiljak-skrij-1 { display: none; } }
+@container (max-height: 170px) { .fos-vrtiljak-skrij-0 { display: none; } }
+@container (max-height: 110px) { .fos-vrtiljak-besedilo, .fos-vrtiljak-kontrole { display: none; } }

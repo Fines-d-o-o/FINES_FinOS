@@ -15,7 +15,7 @@ import { APP_VERSION } from "@/lib/verzije";
 import { useAnimacije } from "@/lib/animacije";
 import { supabaseConfigured } from "@/lib/supabase";
 import { potNaprej, useAplikacija, useDostopStanje, useSejaStanje } from "./Seja";
-import { Prijava } from "./Prijava";
+import { NovoGeslo, Prijava, useObnovaGesla } from "./Prijava";
 
 // uvod se pokaže ob nalaganju strani, ne ob vrnitvi z Administracije
 let uvodPrikazan = false;
@@ -32,6 +32,8 @@ export function Domov() {
   const seja = useSejaStanje();
   const dostop = useDostopStanje();
   const smeTv = useAplikacija("tv");
+  // povezava za novo geslo iz e-maila: najprej okno »Novo geslo«
+  const obnovaGesla = useObnovaGesla();
   // pot za vrnitev po prijavi (prebere se ob prikazu - brez useSearchParams, stran ostane statična)
   const naprej = useSyncExternalStore<string | null | undefined>(
     (p) => {
@@ -58,20 +60,11 @@ export function Domov() {
           }}
         />}
 
-      {/* prijava: ena za Administracijo in Moj Fines */}
-      {prikazi && zaklep && seja === null && naprej !== undefined && (
-        <div className="flex min-h-dvh flex-col overflow-x-clip">
-          <Glava />
-          <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6">
-            <Prijava naslov={naprej ? "Prijavi se za nadaljevanje" : "Prijava"} />
-          </main>
-          <footer className="border-t border-white/5 py-4 text-center text-xs text-ink-500">
-            FINES d.o.o. | FIN:OS | Verzija {APP_VERSION}
-          </footer>
-        </div>
-      )}
+      {/* prijava: ena za Administracijo in Moj Fines - skupno prijavno okno Fines aplikacij (brez glave) */}
+      {prikazi && zaklep && seja === null && naprej !== undefined && <Prijava naslov={naprej ? "Prijavi se za nadaljevanje" : "Prijava"} />}
+      {prikazi && seja && obnovaGesla.obnova && <NovoGeslo onKoncano={obnovaGesla.koncaj} />}
 
-      {prikazi && !zaklep && (
+      {prikazi && !zaklep && !obnovaGesla.obnova && (
         <div className="flex min-h-dvh flex-col overflow-x-clip">
           <Glava />
 
