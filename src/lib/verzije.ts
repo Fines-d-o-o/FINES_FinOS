@@ -3,6 +3,16 @@ export type Verzija = { verzija: string; datum: string; spremembe: string[] };
 
 export const VERZIJE: Verzija[] = [
   {
+    verzija: "11.01",
+    datum: "4. 12. 2026",
+    spremembe: [
+      "Dostop do aplikacij odloča samo FIN:OS (potrebna migracija 036): zaposleni ima aplikacije, ki so mu pokljukane v Dostopih, servisni račun aplikacije s seznama. Vsak drug račun (brez zaposlenega in ni servisni) nima dostopa do nobene aplikacije - prej je imel dostop do vseh.",
+      "Nova stran Nastavitve → Servisni računi: računi brez zaposlenega (fines@, admin@, finesview@, vijacni@ ...) s kljukicami Servisni, Vse in po aplikacijah ter opombo. Shrani v spodnji vrstici.",
+      "Povezava obstoječega računa z zaposlenim ne vklopi več aplikacij samodejno - vedno se kljukajo ročno.",
+      "Migracija 036 poveže 14 računov zaposlenih, ki niso bili povezani z zaposlenim (npr. matej.ahlin@fines.si) - zanje odslej velja kljukanje v Dostopih.",
+    ],
+  },
+  {
     verzija: "10.15",
     datum: "29. 11. 2026",
     spremembe: ["FIN:TV: Odveži prenese na zaslon tudi okna s komponentami (prej so bila prazna) - potrebna migracija 035."],

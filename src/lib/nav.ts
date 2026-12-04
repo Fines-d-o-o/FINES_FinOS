@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, CalendarPlus, CalendarRange, Clock, ClockPlus, Database, DoorOpen, EyeOff, FilePenLine, Hourglass, Keyboard, KeyRound, LogIn, MousePointerClick, Scale, ScrollText, Settings, Stethoscope, Tags, TicketCheck, TreePalm, Tv, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CalendarClock, CalendarPlus, CalendarRange, Clock, ClockPlus, Database, DoorOpen, EyeOff, FilePenLine, Hourglass, Keyboard, KeyRound, LogIn, MonitorCog, MousePointerClick, Scale, ScrollText, Settings, Stethoscope, Tags, TicketCheck, TreePalm, Tv, Users, type LucideIcon } from "lucide-react";
 
 /**
  * Navigacija FIN:OS - en vir za ploščice, drobtine in gumb nazaj.
@@ -67,6 +67,13 @@ export const NASTAVITVE_RAZDELKI: { naslov: string; ploscice: Ploscica[] }[] = [
         opis: "Uporabniki FIN:OS in FIN:ME ter njihove funkcije: Super Admin, Kadrovanje.",
         hint: "Odpri pravice in funkcije uporabnikov",
         icon: KeyRound,
+      },
+      {
+        href: "/administracija/nastavitve/servisni",
+        naslov: "Servisni računi",
+        opis: "Računi brez zaposlenega (fines@, admin@ ...) in aplikacije, do katerih imajo dostop.",
+        hint: "Odpri servisne račune in njihove aplikacije",
+        icon: MonitorCog,
       },
     ],
   },

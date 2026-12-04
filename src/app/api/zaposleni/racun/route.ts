@@ -42,13 +42,7 @@ export async function POST(req: Request) {
       const { error } = await admin.auth.admin.updateUserById(obstojec, { ...(v.geslo ? { password: v.geslo } : {}), ...(await obstojeci(obstojec)) });
       if (error) return napaka(sporociloAuth(error.message));
       idUporabnika = obstojec;
-      // obstoječi račun je do zdaj imel dostop do vseh aplikacij - po povezavi z zaposlenim ga obdrži (razen FIN:TV - vklopi se v Dostopih ali s Super Adminom)
-      const [{ data: apl }, { data: imajo }] = await Promise.all([
-        admin.from("fos_aplikacije").select("id").eq("visible", true).neq("koda", "tv"),
-        admin.from("ln_fos_zaposleni_aplikacije").select("id_aplikacije").eq("id_zaposlenega", z.id).eq("visible", true),
-      ]);
-      const manjka = (apl ?? []).filter((a) => !(imajo ?? []).some((i) => i.id_aplikacije === a.id));
-      if (manjka.length) await admin.from("ln_fos_zaposleni_aplikacije").insert(manjka.map((a) => ({ id_zaposlenega: z.id, id_aplikacije: a.id })));
+      // aplikacije se ne vklopijo same - vedno se kljukajo ročno (Zaposleni -> Dostopi; migracija 036)
     } else if (v.geslo) {
       const { data, error } = await admin.auth.admin.createUser({ email: v.email, password: v.geslo, email_confirm: true, ...nov });
       if (error || !data.user) return napaka(sporociloAuth(error?.message ?? ""));

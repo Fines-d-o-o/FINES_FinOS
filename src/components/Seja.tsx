@@ -95,7 +95,7 @@ export function Seja({ children }: { children: ReactNode }) {
     Promise.all([sb.rpc("fos_moje_funkcije"), sb.rpc("fos_moje_aplikacije")]).then(async ([{ data, error }, apl]) => {
       // pred 008 je samo Super Admin (stolpec)
       const kode = !error ? ((data as string[] | null) ?? []) : (await sb.rpc("fos_je_super_admin")).data === true ? ["super_admin"] : [];
-      // pred 034 (funkcije ni) FIN:TV sme Super Admin; ob drugi napaki nič; null = račun ni zaposleni
+      // pred 034 (funkcije ni) FIN:TV sme Super Admin; ob drugi napaki nič; od 036 nikoli null (servisni račun = njegove aplikacije)
       const aplikacije = apl.error ? (apl.error.code === "PGRST202" && kode.includes("super_admin") ? ["tv"] : apl.error.code === "PGRST202" ? null : []) : (apl.data as string[] | null);
       if (ziv) setFunkcije({ uporabnik: idUporabnika, kode, aplikacije });
     });
